@@ -1,18 +1,75 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
 [project]
-name = "spam-e-mail-classification"
-version = "0.1.0"
-description = "Add your description here"
+name = "spam-email-detection"
+version = "1.0.0"
+description = "Production-grade spam email detection with TF-IDF, SVM, Streamlit, and MBOX batch processing."
 readme = "README.md"
-requires-python = ">=3.13"
-dependencies = [
-    "beautifulsoup4>=4.14.3",
-    "fastapi>=0.127.0",
-    "flask>=3.1.2",
-    "mailbox>=0.4",
-    "openpyxl>=3.1.5",
-    "pandas>=2.3.3",
-    "python-multipart>=0.0.21",
-    "scikit-learn>=1.8.0",
-    "streamlit>=1.52.2",
-    "uvicorn>=0.40.0",
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+    { name = "Spam Email Detection contributors" }
 ]
+keywords = [
+    "machine-learning",
+    "spam-detection",
+    "email-classification",
+    "nlp",
+    "text-classification",
+    "streamlit",
+    "scikit-learn",
+    "tfidf",
+    "svm",
+]
+dependencies = [
+    "beautifulsoup4==4.12.3",
+    "numpy>=1.26.0",
+    "pandas==2.2.3",
+    "scikit-learn==1.6.1",
+    "starlette>=1.0.0",
+    "streamlit>=1.32.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "black>=24.0",
+    "mypy>=1.8",
+    "pandas-stubs>=2.2",
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "ruff>=0.5",
+]
+
+[project.urls]
+Homepage = "https://github.com/Sohaibcodecrafter/Spam-Email-Classifier"
+Repository = "https://github.com/Sohaibcodecrafter/Spam-Email-Classifier"
+Issues = "https://github.com/Sohaibcodecrafter/Spam-Email-Classifier/issues"
+
+[tool.setuptools]
+packages = ["src"]
+
+[tool.black]
+line-length = 100
+target-version = ["py310"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true
+ignore_missing_imports = true
+strict_optional = true
+disallow_untyped_defs = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --cov=src --cov-report=term-missing"
