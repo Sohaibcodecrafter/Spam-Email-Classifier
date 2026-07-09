@@ -16,6 +16,7 @@ ENV/
 # Logs
 logs/
 *.mbox
+outputs/
 
 # Frontend / Node.js
 frontend/node_modules/
