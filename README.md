@@ -9,7 +9,7 @@ Email inboxes receive a mix of legitimate messages and unwanted spam. This proje
 - `Spam`
 - `Ham`
 
-The system supports retraining from CSV data, single-message inference, and batch classification of MBOX email archives.
+The system supports retraining from CSV data, single-message inference, and batch classification of MBOX email archives. Trusted default artifacts are stored in `models/v1/`.
 
 ## Feature Highlights
 

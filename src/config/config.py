@@ -6,8 +6,8 @@ class Config:
     training_data_path: Path = Path("data/dataset/dataset.csv")
     validation_data_path: Path = Path("data/dataset/All_mail_Including_Spam_and_Trash.mbox")
     output_base_dir: Path = Path("outputs")
-    model_path: Path = Path("outputs/2026-05-03_17-48-50/models/SVM_model.pkl")
-    feature_path: Path = Path("outputs/2026-05-03_17-48-50/models/vectorizer.pkl")
+    model_path: Path = Path("models/v1/SVM_model.pkl")
+    feature_path: Path = Path("models/v1/vectorizer.pkl")
 
 class ModelConfig:
     models = {
