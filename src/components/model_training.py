@@ -29,7 +29,7 @@ class ModelTraining:
     def save_pickle_files(self, state: TrainingState):
         try:
             timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-            output_dir = os.path.join(self.config.OUTPUT_BASE_DIR, timestamp)
+            output_dir = os.path.join(self.config.output_base_dir, timestamp)
             models_dir = os.path.join(output_dir, "models")
             observations_dir = os.path.join(output_dir, "observations")
         

@@ -1,12 +1,13 @@
 from dataclasses import dataclass
+from pathlib import Path
 
 @dataclass
 class Config:
-    training_data_path: str = "data/dataset/dataset.csv"
-    validation_data_path: str = "data/dataset/All_mail_Including_Spam_and_Trash.mbox"
-    OUTPUT_BASE_DIR: str = "outputs"
-    model_path: str = "outputs/2025-12-25_14-02-05/models/SVM_model.pkl"
-    feature_path: str = "outputs/2025-12-25_14-02-05/models/vectorizer.pkl"
+    training_data_path: Path = Path("data/dataset/dataset.csv")
+    validation_data_path: Path = Path("data/dataset/All_mail_Including_Spam_and_Trash.mbox")
+    output_base_dir: Path = Path("outputs")
+    model_path: Path = Path("outputs/2026-05-03_17-48-50/models/SVM_model.pkl")
+    feature_path: Path = Path("outputs/2026-05-03_17-48-50/models/vectorizer.pkl")
 
 class ModelConfig:
     models = {

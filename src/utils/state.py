@@ -1,6 +1,8 @@
+from dataclasses import dataclass
 from typing import Optional, List, Dict, Any
 import pandas as pd
 
+@dataclass
 class TrainingState:
     training_data_path: Optional[str] = None
     training_data: Optional[pd.DataFrame] = None
@@ -19,6 +21,7 @@ class TrainingState:
     best_params: Optional[Dict[str, Any]] = None
     cv_results: Optional[Dict[str, Any]] = None
 
+@dataclass
 class PredictionState:
     mailbox_path: Optional[str] = None
     mail_data: Optional[List[Dict[str, str]]] = None
