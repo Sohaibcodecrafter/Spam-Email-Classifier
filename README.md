@@ -228,6 +228,7 @@ Do not upload private mailbox data to public deployments.
 
 - [Project Audit](docs/PROJECT_AUDIT.md)
 - [Architecture](docs/ARCHITECTURE.md)
+- [Project Explanation and Viva Guide](docs/PROJECT_EXPLANATION.md)
 - [Release Notes](docs/RELEASE_NOTES_v1.0.0.md)
 - [Security Policy](SECURITY.md)
 - [Contributing](CONTRIBUTING.md)
