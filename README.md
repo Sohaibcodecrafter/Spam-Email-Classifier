@@ -1,101 +1,279 @@
-# Spam Email Classification System
+# Spam Email Detection
 
-A production-grade machine learning system designed to robustly classify emails as "Spam" or "Ham" (legitimate). This project features a modular pipeline architecture for training and inference, integrated with a modern Streamlit user interface for easy interaction.
+Production-grade Spam Email Detection system built with Python, Scikit-learn, TF-IDF, SVM, Streamlit, and batch email processing support.
 
-## 🚀 Key Features
+## Problem Statement
 
-- **Advanced ML Pipeline**: Modular design separating data ingestion, transformation, and model training.
-- **Multiple Model Support**: evaluation of various algorithms including SVM, Logistic Regression, Decision Trees, and Random Forest.
-- **Interactive Web UI**: Built with Streamlit for real-time single-email analysis and batch processing.
-- **MBOX Support**: Native capability to process and classify entire `mbox` email archives.
-- **Detailed Analytics**: Comprehensive logging and performance metrics (Precision, Recall, F1-Score).
+Email inboxes receive a mix of legitimate messages and unwanted spam. This project trains a supervised machine learning model to classify text as:
 
-## 🛠️ Tech Stack
+- `Spam`
+- `Ham`
 
-- **Language**: Python 3.10+
-- **Frontend**: Streamlit
-- **ML Framework**: Scikit-learn
-- **Data Processing**: Pandas, NumPy, BeautifulSoup4
-- **Project Management**: `uv` (recommended) or `pip`
+The system supports retraining from CSV data, single-message inference, and batch classification of MBOX email archives.
 
-## 📂 Project Structure
+## Feature Highlights
 
+- TF-IDF feature extraction for text classification.
+- Multiple model comparison with GridSearchCV.
+- Linear SVM best-model workflow.
+- CLI for training and prediction.
+- Streamlit UI for single and batch prediction.
+- MBOX parsing for email archive analysis.
+- Timestamped model artifacts and metrics.
+- Audit, architecture, security, and contribution documentation.
+- CI-ready tooling for tests, linting, formatting, and type checks.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    A["CSV Dataset"] --> B["Data Ingestion"]
+    B --> C["Validation and Transformation"]
+    C --> D["TF-IDF Vectorizer"]
+    D --> E["Model Training"]
+    E --> F["Model Evaluation"]
+    F --> G["Persisted Artifacts"]
+    G --> H["Prediction Pipeline"]
+    H --> I["CLI / Streamlit / MBOX"]
 ```
-├── app.py                  # Main Streamlit Web Application
-├── requirements.txt        # Project dependencies
-├── main.py                 # (Optional) Alternative entry point
-├── src/
-│   ├── components/         # Core processing modules (Ingestion, Transformation)
-│   ├── pipeline/           # Orchestration pipelines (Training, Prediction)
-│   ├── config/             # Configuration and parameters
-│   └── utils/              # Helper functions, logging, and state management
-├── data/                   # Dataset storage (inputs)
-├── outputs/                # Training artifacts (models, vectorizers)
-└── logs/                   # System runtime logs
+
+## Training Pipeline
+
+```mermaid
+flowchart TD
+    A["data/dataset/dataset.csv"] --> B["Validate Category and Message"]
+    B --> C["Encode spam=0, ham=1"]
+    C --> D["Stratified Train/Test Split"]
+    D --> E["Fit TF-IDF on Training Data"]
+    E --> F["GridSearchCV"]
+    F --> G["Compare Models"]
+    G --> H["Save Best Model and Vectorizer"]
 ```
 
-## ⚡ Installation
+## Prediction Pipeline
 
-1. **Clone the Repository**
-   ```bash
-   git clone <repository_url>
-   cd Spam-Email-Detection
-   ```
+```mermaid
+flowchart TD
+    A["Email text"] --> B["Sanitize text"]
+    B --> C["Load vectorizer.pkl"]
+    C --> D["Transform to TF-IDF"]
+    D --> E["Load SVM model"]
+    E --> F["Predict label"]
+    F --> G["Spam or Ham"]
+```
 
-2. **Set up Environment**
-   It is recommended to use a virtual environment.
-   ```bash
-   python -m venv .venv
-   source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-   ```
+## Dataset Description
 
-3. **Install Dependencies**
-   ```bash
-   pip install -r requirements.txt
-   ```
+The default dataset is stored at:
 
-## 🖥️ Usage
+```text
+data/dataset/dataset.csv
+```
 
-### 1. Running the Web Application
-Launch the interactive dashboard to classify emails instantly.
+Required columns:
+
+| Column | Description |
+|---|---|
+| `Category` | Label: `spam` or `ham` |
+| `Message` | Email/message text |
+
+Validated dataset profile:
+
+| Metric | Value |
+|---|---:|
+| Rows | 5,572 |
+| Ham | 4,825 |
+| Spam | 747 |
+| Missing values | 0 |
+
+## Model Comparison
+
+Current validated run:
+
+| Model | Accuracy | Precision | Recall | F1 Score |
+|---|---:|---:|---:|---:|
+| SVM | 0.9791 | 0.9789 | 0.9791 | 0.9786 |
+| Logistic Regression | 0.9737 | 0.9733 | 0.9737 | 0.9730 |
+| Random Forest | 0.9713 | 0.9722 | 0.9713 | 0.9698 |
+| Decision Tree | 0.9581 | 0.9569 | 0.9581 | 0.9568 |
+| KNN | 0.9312 | 0.9363 | 0.9312 | 0.9207 |
+
+Best model:
+
+```text
+SVM, C=10, gamma=scale, kernel=linear
+```
+
+## Installation
 
 ```bash
-streamlit run app.py
+git clone https://github.com/Sohaibcodecrafter/Spam-Email-Classifier.git
+cd Spam-Email-Classifier
+py -m venv .venv
+.venv\Scripts\activate
+py -m pip install -r requirements.txt
 ```
 
-- **Single Email Tab**: Paste email content to get an immediate Spam/Ham prediction with a confidence score.
-- **Batch Processing Tab**: Upload an `.mbox` file to process multiple emails at once and download the results as a CSV.
+For development:
 
-### 2. Training the Model
-(Optional) If you wish to retrain the models on new data:
+```bash
+py -m pip install -e ".[dev]"
+```
 
-1. Place your dataset in `data/dataset/dataset.csv`.
-2. Run the training pipeline:
-   ```bash
-   python -m src.pipeline.training_pipeline
-   ```
-3. Artifacts (Model & Vectorizer) will be saved in the `outputs/` directory.
-4. **Important**: Update `src/config/config.py` with the new paths to your generated model and vectorizer if they change.
+## Quick Start
 
-## ⚙️ Configuration
+Train:
 
-The system is highly configurable via `src/config/config.py`. You can adjust:
-- Model hyperparameters (Grid Search configuration)
-- Input/Output paths
-- Training parameters (Cross-validation folds, etc.)
+```bash
+py train.py
+```
 
-## 📊 Model Performance
+Predict:
 
-The pipeline automatically evaluates models using 5-fold cross-validation. Metrics including Accuracy, Precision, Recall, and F1-Score are logged for each experiment. By default, the system selects the best performing model (often SVM or Random Forest) for inference.
+```bash
+py predict.py "Congratulations, you won a free prize. Click now!"
+```
 
-## 🤝 Contributing
+Run UI:
 
-1. Fork the Project
-2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the Branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+```bash
+py -m streamlit run app.py
+```
 
-## 📝 License
+## CLI Usage
 
-Distributed under the MIT License. See `LICENSE` for more information.
+### Training
+
+```bash
+py train.py --cv-folds 5
+```
+
+For a faster smoke test:
+
+```bash
+py train.py --cv-folds 2
+```
+
+### Prediction
+
+```bash
+py predict.py "Hi, can we meet tomorrow for lunch?"
+```
+
+Output:
+
+```text
+Ham
+```
+
+## Streamlit Usage
+
+Start the UI:
+
+```bash
+py -m streamlit run app.py
+```
+
+Open the local URL printed by Streamlit, usually:
+
+```text
+http://localhost:8501
+```
+
+The UI supports:
+
+- Single email classification.
+- Batch MBOX processing.
+- Metrics summary.
+- CSV result download.
+
+## MBOX Processing Guide
+
+1. Export or prepare an `.mbox` file.
+2. Open the Streamlit app.
+3. Select the MBOX processing tab.
+4. Upload the file.
+5. Process predictions.
+6. Download the generated CSV report.
+
+Do not upload private mailbox data to public deployments.
+
+## Project Structure
+
+```text
+.
+├── app.py
+├── train.py
+├── predict.py
+├── data/
+├── docs/
+├── outputs/
+├── src/
+│   ├── components/
+│   ├── config/
+│   ├── pipeline/
+│   └── utils/
+├── tests/
+├── .github/
+├── requirements.txt
+├── pyproject.toml
+├── LICENSE
+├── CONTRIBUTING.md
+├── SECURITY.md
+├── CHANGELOG.md
+└── ROADMAP.md
+```
+
+## Documentation
+
+- [Project Audit](docs/PROJECT_AUDIT.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Release Notes](docs/RELEASE_NOTES_v1.0.0.md)
+- [Security Policy](SECURITY.md)
+- [Contributing](CONTRIBUTING.md)
+
+## Security Notes
+
+- Pickle artifacts must be trusted.
+- MBOX uploads are untrusted input.
+- Do not commit private email data.
+- Do not expose raw logs with private content.
+
+## FAQ
+
+### Does this use deep learning?
+
+No. It uses classical machine learning with TF-IDF and scikit-learn.
+
+### Why SVM?
+
+Linear SVM performs well on high-dimensional sparse text features and was the best model in the validated comparison.
+
+### Why is confidence sometimes unavailable?
+
+The default SVM model is trained without probability calibration. Predictions are still available, but probability-style confidence may be `None`.
+
+### Can I use another dataset?
+
+Yes. Replace `data/dataset/dataset.csv` with a CSV containing `Category` and `Message` columns.
+
+### Is NLTK required?
+
+No. Stopword removal is handled by Scikit-learn's TF-IDF vectorizer.
+
+## Roadmap
+
+- Stable latest-model manifest.
+- Better calibrated confidence scores.
+- Upload size limits.
+- Docker support.
+- Experiment tracking.
+- Hosted demo.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+MIT. See [LICENSE](LICENSE).
