@@ -47,8 +47,8 @@ Homepage = "https://github.com/Sohaibcodecrafter/Spam-Email-Classifier"
 Repository = "https://github.com/Sohaibcodecrafter/Spam-Email-Classifier"
 Issues = "https://github.com/Sohaibcodecrafter/Spam-Email-Classifier/issues"
 
-[tool.setuptools]
-packages = ["src"]
+[tool.setuptools.packages.find]
+include = ["src*"]
 
 [tool.black]
 line-length = 100
