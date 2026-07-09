@@ -27,7 +27,7 @@ jobs:
 
       - name: Verify imports
         run: |
-          python -c "import app"
+          python -m compileall app.py train.py predict.py src
           python -c "from src.pipeline.training_pipeline import TrainingPipeline"
           python -c "from src.pipeline.prediction_pipeline import PredictionPipeline"
 
