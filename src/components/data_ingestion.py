@@ -11,7 +11,12 @@ class DataIngestion:
     
     def load_data(self, state: TrainingState) -> TrainingState:
         try:
-            logger.info("Loading data")
+            if not self.config.training_data_path.exists():
+                raise FileNotFoundError(
+                    f"Training dataset not found: {self.config.training_data_path}"
+                )
+
+            logger.info(f"Loading data from {self.config.training_data_path}")
             state.training_data = pd.read_csv(self.config.training_data_path)
             logger.info("Data loaded successfully")
             return state

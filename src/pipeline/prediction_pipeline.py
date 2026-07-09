@@ -2,7 +2,7 @@ import mailbox
 import pickle
 import time
 import pandas as pd
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional
 from pathlib import Path
 
 from src.utils.state import PredictionState
@@ -25,11 +25,19 @@ class PredictionPipeline:
     def _load_models(self) -> None:
 
         logger.info("Loading models...")
-        self.feature_transformer = pickle.load(open(self.config.feature_path, "rb"))
-        self.model = pickle.load(open(self.config.model_path, "rb"))
+        for artifact_path in (self.config.feature_path, self.config.model_path):
+            if not Path(artifact_path).exists():
+                raise FileNotFoundError(f"Model artifact not found: {artifact_path}")
+
+        with open(self.config.feature_path, "rb") as feature_file:
+            self.feature_transformer = pickle.load(feature_file)
+
+        with open(self.config.model_path, "rb") as model_file:
+            self.model = pickle.load(model_file)
+
         logger.info("Models loaded successfully")
     
-    def predict_single_email(self, email_body: str) -> Dict:
+    def predict_single_email(self, email_body: str) -> Dict[str, Any]:
         if self.model is None or self.feature_transformer is None:
             self._load_models()
 
@@ -41,7 +49,7 @@ class PredictionPipeline:
         try:
             prediction_proba = self.model.predict_proba(features)
             confidence = float(max(prediction_proba[0])) * 100
-        except:
+        except AttributeError:
             confidence = None
         
         return {
@@ -57,7 +65,7 @@ class PredictionPipeline:
         self.mailbox = mailbox.mbox(mailbox_path)
         logger.info(f"Loaded mailbox from {mailbox_path}")
 
-    def process_mailbox(self, mailbox_path: Optional[str] = None) -> List[Dict]:
+    def process_mailbox(self, mailbox_path: Optional[str] = None) -> List[Dict[str, str]]:
         if mailbox_path:
             self.load_mailbox(mailbox_path)
         
@@ -96,7 +104,7 @@ class PredictionPipeline:
         
         return data
     
-    def run_prediction(self, mail_data: List[Dict]) -> List[Dict]:
+    def run_prediction(self, mail_data: List[Dict[str, str]]) -> List[Dict[str, str]]:
         if self.model is None or self.feature_transformer is None:
             self._load_models()
         

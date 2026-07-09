@@ -1,3 +1,4 @@
+import numpy as np
 from src.utils.logger import get_logger
 from src.config.config import Config
 from src.utils.state import TrainingState
@@ -14,6 +15,23 @@ class DataTransformation:
         logger.info("Data transformation started")
         try:
             data = state.training_data.copy()
+
+            required_columns = {'Category', 'Message'}
+            missing_columns = required_columns - set(data.columns)
+            if missing_columns:
+                raise ValueError(
+                    f"Training data is missing required columns: {sorted(missing_columns)}"
+                )
+
+            data = data.dropna(subset=['Category', 'Message']).copy()
+            data['Message'] = data['Message'].astype(str)
+            data['Category'] = data['Category'].astype(str).str.strip().str.lower()
+
+            invalid_labels = sorted(set(data['Category']) - {'spam', 'ham'})
+            if invalid_labels:
+                raise ValueError(
+                    f"Category must contain only 'spam' or 'ham'. Found: {invalid_labels}"
+                )
             
             # Encode labels: spam -> 0, ham -> 1
             data.loc[data['Category'] == 'spam', 'Category'] = 0
@@ -31,7 +49,6 @@ class DataTransformation:
             y = data['Category']
             
             # Convert y to numpy array of integers to ensure proper type
-            import numpy as np
             y = np.array(y, dtype=int)
             
             # Split into train and test sets (70:30 ratio)

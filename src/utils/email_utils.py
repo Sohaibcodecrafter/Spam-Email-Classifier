@@ -6,7 +6,7 @@ from bs4 import BeautifulSoup
 # ----------------------------------------------------------------------------
 # Function to extract email body content
 # ----------------------------------------------------------------------------
-def extract_body(msg):
+def extract_body(msg) -> str:
     texts = []
 
     if msg.is_multipart():
@@ -34,7 +34,7 @@ def extract_body(msg):
 # ----------------------------------------------------------------------------
 # Function to extract all recipients from email headers
 # ----------------------------------------------------------------------------
-def all_recipients(msg):
+def all_recipients(msg) -> str:
     fields = []
     for h in ["From", "To", "Cc", "Bcc"]:
         fields.extend(getaddresses([msg.get(h, "")]))
@@ -43,9 +43,9 @@ def all_recipients(msg):
 # ----------------------------------------------------------------------------
 # Function to clean text for Excel compatibility
 # ----------------------------------------------------------------------------
-def clean_text(text):
+def clean_text(text: object) -> str:
     if not isinstance(text, str):
-        return text
+        return ""
     text = re.sub(r'[\x00-\x08\x0B-\x0C\x0E-\x1F\u200B\u200C\u200D\u200E\u200F\uFEFF]', '', text)
     text = text.encode("utf-16", "surrogatepass").decode("utf-16", "ignore")
     text = text[:32767]
